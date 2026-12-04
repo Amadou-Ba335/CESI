@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Hub, 1987 · CESI Saint-Nazaire</title>
+<meta name="description" content="Brochure du hub CESI Saint-Nazaire, édition 1987. Regardez bien.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<!-- Filtres SVG partagés : trait "fait main" -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/>
+    </filter>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="logo" href="#accueil" aria-label="CESI, accueil">
+    <span class="logo-word">CESI</span><span class="logo-bar"></span>
+    <span class="logo-sub">Saint-Nazaire</span>
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#campus">Le campus</a>
+    <a href="#formations">Formations</a>
+    <a href="#equipe">L'équipe</a>
+    <a href="#agenda">Agenda</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="clock" data-anomaly="horloge" title="Heure locale, Saint-Nazaire">
+    <span class="clock-label">Heure locale</span>
+    <span class="clock-time" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<main>
+  <!-- ============ ACCUEIL ============ -->
+  <section id="accueil" class="hero">
+    <div class="hero-text">
+      <p class="stamp">Édition 1987 · Brochure n°&nbsp;042</p>
+      <h1>Le Hub.<br><span class="hl">Là où l'humain</span><br>fabrique l'avenir.</h1>
+      <p class="lead">Entre les grues des chantiers et l'estuaire de la Loire, le hub CESI de Saint-Nazaire forme les ingénieurs et techniciens qui construiront les navires, les réseaux et les machines de demain.</p>
+      <p class="motto">Notre devise&nbsp;: <em id="motto" data-anomaly="devise">«&nbsp;L'humain avant la machine.&nbsp;»</em></p>
+      <a class="btn" href="#formations">Découvrir les formations</a>
+    </div>
+    <div class="hero-visual">
+      <div class="scene-frame">
+        <canvas id="scene" aria-label="Maquette 3D du port et du campus de Saint-Nazaire"></canvas>
+        <div class="scene-fallback" id="scene-fallback" hidden>
+          <p>Maquette 3D indisponible sur ce poste.</p>
+        </div>
+        <p class="scene-caption">Fig. 1 · Maquette du campus et des chantiers, éclairage de fin d'après-midi.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track">
+    <span>INFORMATIQUE</span><span>★</span><span>BTP</span><span>★</span><span>INDUSTRIE NAVALE</span><span>★</span><span>MANAGEMENT</span><span>★</span><span>ALTERNANCE</span><span>★</span>
+    <span>INFORMATIQUE</span><span>★</span><span>BTP</span><span>★</span><span>INDUSTRIE NAVALE</span><span>★</span><span>MANAGEMENT</span><span>★</span><span>ALTERNANCE</span><span>★</span>
+  </div></div>
+
+  <!-- ============ CAMPUS ============ -->
+  <section id="campus" class="section">
+    <h2 class="section-title"><span>01</span> Le campus</h2>
+    <div class="campus-grid">
+      <div class="campus-copy">
+        <p>Né en 1958 à l'initiative d'industriels, le CESI s'installe à Saint-Nazaire pour rapprocher la formation des ateliers. Ici, on apprend en faisant&nbsp;: maquettes, prototypes, chantiers réels.</p>
+        <p class="note-hand">→ visite des ateliers tous les mercredis&nbsp;!</p>
+        <ul class="stats">
+          <li><strong>1958</strong><span>Fondation du CESI</span></li>
+          <li><strong>1987</strong><span>Ouverture du hub de Saint-Nazaire</span></li>
+          <li><strong>600</strong><span>Apprenants chaque année</span></li>
+          <li><strong>4</strong><span>Grandes filières</span></li>
+        </ul>
+      </div>
+      <figure class="campus-illus">
+        <svg viewBox="0 0 400 300" class="ink" role="img" aria-label="Illustration du bâtiment du campus">
+          <g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 250 H390"/>
+            <rect x="60" y="110" width="200" height="140" fill="var(--paper-2)"/>
+            <rect x="60" y="110" width="200" height="20" fill="url(#hatch)"/>
+            <rect x="260" y="150" width="90" height="100" fill="var(--paper-2)"/>
+            <path d="M260 150 L305 120 L350 150"/>
+            <g>
+              <rect x="80" y="145" width="30" height="26"/><rect x="125" y="145" width="30" height="26"/><rect x="170" y="145" width="30" height="26"/><rect x="215" y="145" width="30" height="26"/>
+              <rect x="80" y="190" width="30" height="26"/><rect x="125" y="190" width="30" height="26"/><rect x="215" y="190" width="30" height="26"/>
+              <rect x="168" y="195" width="34" height="55" fill="var(--yellow)"/>
+            </g>
+            <rect x="280" y="175" width="50" height="40" fill="url(#hatch)"/>
+            <path d="M130 110 V60 H140 V110"/>
+            <path d="M135 60 L135 45"/><path d="M135 45 L170 52 L135 58"/>
+            <path d="M20 250 C30 225 45 225 50 250"/><path d="M355 250 C362 230 378 230 385 250"/>
+          </g>
+          <text x="160" y="128" class="ink-text" text-anchor="middle">CESI</text>
+        </svg>
+        <figcaption>Le bâtiment principal, boulevard de l'Université.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ FORMATIONS ============ -->
+  <section id="formations" class="section section-alt">
+    <h2 class="section-title"><span>02</span> Formations</h2>
+    <div class="cards">
+      <article class="card">
+        <svg viewBox="0 0 80 80" class="card-icon ink" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="10" y="14" width="60" height="40" rx="4"/><rect x="18" y="22" width="44" height="24" fill="var(--yellow)"/><path d="M30 54 L26 66 H54 L50 54"/><path d="M24 30 h10 M24 36 h18"/></g></svg>
+        <h3>Informatique &amp; réseaux</h3>
+        <p>Programmation, systèmes, télématique. Le Minitel n'aura plus de secrets pour vous.</p>
+        <span class="tag">Bac+3 · Bac+5</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 80 80" class="card-icon ink" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 66 H70"/><path d="M20 66 V30 L40 16 L60 30 V66"/><rect x="34" y="44" width="12" height="22" fill="var(--yellow)"/><path d="M26 38 h8 M46 38 h8"/></g></svg>
+        <h3>BTP</h3>
+        <p>Conduite de travaux, structures, bureaux d'études. Bâtir l'estuaire de demain.</p>
+        <span class="tag">Bac+2 · Bac+5</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 80 80" class="card-icon ink" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 50 H72 L62 64 H18 Z" fill="var(--yellow)"/><path d="M24 50 V36 H52 V50"/><path d="M32 36 V26 H44 V36"/><path d="M6 70 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0"/></g></svg>
+        <h3>Industrie navale</h3>
+        <p>Construction, soudure, coordination de chantier, aux portes des plus grands paquebots.</p>
+        <span class="tag">Alternance</span>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 80 80" class="card-icon ink" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="28" cy="28" r="10"/><circle cx="54" cy="32" r="8" fill="var(--yellow)"/><path d="M12 64 c2 -14 30 -14 32 0"/><path d="M42 64 c2 -12 22 -12 24 0"/></g></svg>
+        <h3>Management</h3>
+        <p>Qualité, sécurité, encadrement d'équipes. Parce qu'une machine ne remplace pas un chef d'équipe.</p>
+        <span class="tag">Formation continue</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ EQUIPE ============ -->
+  <section id="equipe" class="section">
+    <h2 class="section-title"><span>03</span> L'équipe pédagogique</h2>
+    <p class="section-intro">Ils vous accompagnent, du premier cours à la soutenance. Croqués sur le vif par notre illustratrice maison.</p>
+    <div class="team" id="team"></div>
+  </section>
+
+  <!-- ============ AGENDA ============ -->
+  <section id="agenda" class="section section-alt">
+    <h2 class="section-title"><span>04</span> Agenda de la saison</h2>
+    <ol class="agenda">
+      <li><time>Mercredi 14 octobre 1987</time><span>Portes ouvertes : visite des ateliers et démonstrations de soudure.</span></li>
+      <li><time>Jeudi 5 novembre 1987</time><span>Conférence « L'ordinateur au chantier naval » avec les Chantiers de l'Atlantique.</span></li>
+      <li><time data-anomaly="date">Mardi 31 novembre 1987</time><span>Nuit de la programmation : 12 heures pour coder un projet en équipe.</span></li>
+      <li><time>Mercredi 9 décembre 1987</time><span>Remise des diplômes de la promotion « Estuaire ».</span></li>
+      <li><time>Mercredi 20 janvier 1988</time><span>Forum entreprises : rencontrez vos futurs employeurs.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section">
+    <h2 class="section-title"><span>05</span> Nous rejoindre</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="big">Rejoignez nos <span data-anomaly="effectif">60</span> apprenants et devenez acteur de l'industrie de demain.</p>
+        <address>
+          CESI · Hub de Saint-Nazaire<br>
+          Boulevard de l'Université<br>
+          44600 Saint-Nazaire<br>
+          Tél.&nbsp;: 40 00 19 87<br>
+          Minitel&nbsp;: <strong>3615 CESI</strong>
+        </address>
+      </div>
+      <div class="coupon">
+        <p class="coupon-title">✂ Coupon-réponse</p>
+        <p>Retournez ce coupon par courrier pour recevoir la documentation complète, ou scannez le code ci-dessous.</p>
+        <div class="qr" data-anomaly="qr" aria-label="Code QR"></div>
+        <p class="coupon-fine">Nom : ................................ Prénom : ..........................</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="logo logo-small" data-anomaly="logo" aria-label="CESI">
+    <span class="logo-word">CE<span class="mirror">S</span>I</span><span class="logo-bar"></span>
+  </div>
+  <p>© 1987 CESI · École d'ingénieurs · Document non contractuel.</p>
+  <p class="footer-fine">Imprimé à Saint-Nazaire sur papier recyclé.</p>
+</footer>
+
+<!-- ============ CARNET D'ENQUÊTE ============ -->
+<button class="notebook-toggle" id="nb-toggle" aria-expanded="false" aria-controls="notebook">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+  <span>Carnet <b id="nb-count">0/8</b></span>
+</button>
+<aside class="notebook" id="notebook" hidden>
+  <header>
+    <h2>Carnet d'enquête</h2>
+    <button class="nb-close" id="nb-close" aria-label="Fermer le carnet">×</button>
+  </header>
+  <p class="nb-intro">Quelque chose cloche dans cette brochure. Activez la loupe, puis cliquez sur ce qui vous semble anormal.</p>
+  <div class="nb-actions">
+    <button class="btn btn-small" id="nb-loupe" aria-pressed="false">Activer la loupe</button>
+    <button class="btn btn-small btn-ghost" id="nb-hint">Un indice ?</button>
+  </div>
+  <p class="nb-hint" id="nb-hint-text" aria-live="polite"></p>
+  <p class="nb-progress"><span id="nb-count-2">0</span> anomalie(s) sur 8</p>
+  <ol class="nb-list" id="nb-list"></ol>
+  <button class="nb-reset" id="nb-reset">Effacer mes notes</button>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
