@@ -10,7 +10,8 @@ const sortIds = (ids: number[]) => [...new Set(ids)].sort((a, b) => a - b);
 
 export function useInvestigationState() {
   const [state, setState] = useState<SavedState>(loadState);
-  const [connection, setConnection] = useState<Connection>(isOnlineConfigured && state.playerId ? "online" : "local");
+  // "local" = site construit sans variables Supabase ; "offline" = Supabase configuré mais injoignable
+  const [connection, setConnection] = useState<Connection>(isOnlineConfigured ? "offline" : "local");
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -20,18 +21,32 @@ export function useInvestigationState() {
 
   // Au chargement : la progression du serveur fait foi
   useEffect(() => {
-    if (!isOnlineConfigured || !session) return;
+    if (!isOnlineConfigured) return;
+    if (!session) {
+      // Session ouverte avant le branchement de Supabase : on l'inscrit sur le serveur
+      const cur = stateRef.current;
+      if (!cur.agent) {
+        api.leaderboard(1).then(() => setConnection("online")).catch(() => setConnection("offline"));
+        return;
+      }
+      const name = (cur.pseudo ?? "").trim() || "Auditeur";
+      api.createPlayer(name.length >= 2 ? name : `${name}_`)
+        .then(s => {
+          setConnection("online");
+          setState(st => ({ ...st, pseudo: s.pseudo, playerId: s.id, token: s.token }));
+        })
+        .catch(() => setConnection("offline"));
+      return;
+    }
     api.getProgress(session)
       .then(p => {
         setConnection("online");
         setState(s => ({ ...s, found: sortIds(p.found), scanned: p.scanned || s.scanned, loginAt: Date.parse(p.login_at) || s.loginAt }));
       })
       .catch(err => {
-        // Session inconnue du serveur (base réinitialisée) : on repasse en local
-        if (String(err.message).includes("Session invalide")) {
-          setState(s => ({ ...s, playerId: null, token: null }));
-          setConnection("local");
-        } else setConnection("offline");
+        // Session inconnue du serveur (base réinitialisée) : on oublie la session serveur
+        if (String(err.message).includes("Session invalide")) setState(s => ({ ...s, playerId: null, token: null }));
+        setConnection("offline");
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -104,7 +119,6 @@ export function useInvestigationState() {
   const reset = useCallback(() => {
     clearState();
     setState({ ...EMPTY_STATE });
-    setConnection("local");
   }, []);
 
   return useMemo(

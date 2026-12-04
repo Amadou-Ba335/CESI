@@ -6,9 +6,9 @@ import { useInvestigation } from "@/hooks/useInvestigation";
 import { fmtDateTime } from "@/time";
 
 const CONN = {
-  online: { label: "Connecté à CENTRAL", dot: "bg-primary" },
-  offline: { label: "Hors ligne", dot: "bg-warn" },
-  local: { label: "Mode local", dot: "bg-info" },
+  online: { label: "Connecté à CENTRAL", dot: "bg-primary", help: "Progression et signalements enregistrés sur Supabase." },
+  offline: { label: "Hors ligne", dot: "bg-warn", help: "Supabase est configuré mais ne répond pas : réseau coupé, ou script supabase/schema.sql non exécuté." },
+  local: { label: "Mode local", dot: "bg-info", help: "Site construit sans VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY : progression gardée dans ce navigateur." },
 } as const;
 
 export function Header({ title, onMenu }: { title: string; onMenu: () => void }) {
@@ -35,7 +35,7 @@ export function Header({ title, onMenu }: { title: string; onMenu: () => void })
           <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${conn.dot}`} />
           <span className={`relative inline-flex h-2 w-2 rounded-full ${conn.dot}`} />
         </span>
-        <span className="hidden font-mono text-xs text-muted-foreground md:inline" data-testid="connection">{conn.label}</span>
+        <span className="hidden font-mono text-xs text-muted-foreground md:inline" data-testid="connection" title={conn.help}>{conn.label}</span>
         <span className="font-mono">{state.pseudo ? `${state.agent ?? "—"} · ${state.pseudo}` : state.agent ?? "—"}</span>
         <span className="hidden font-mono text-muted-foreground lg:inline">{fmtDateTime(now)}</span>
         <ShieldCheck className="hidden h-4 w-4 text-primary sm:block" aria-label="Session sécurisée" />
