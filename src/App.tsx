@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { PageId } from "./types";
 import { NavContext, type NavOptions } from "./nav";
 import { InvestigationContext, useInvestigationState } from "./hooks/useInvestigation";
 import { Sidebar } from "./components/Sidebar";
 import { Header } from "./components/Header";
+import { SystemAlertsProvider } from "./components/SystemAlerts";
+import { GridBackground } from "./components/aceternity/GridBackground";
 import { Welcome } from "./pages/Welcome";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
@@ -42,7 +45,6 @@ export default function App() {
   const [options, setOptions] = useState<NavOptions>({});
   const [menu, setMenu] = useState(false);
 
-  // Après une réinitialisation, retour à l'écran d'accueil
   useEffect(() => { if (state.agent === null) { setStarted(false); setPage("dashboard"); } }, [state.agent]);
 
   const go = useCallback((p: PageId, o: NavOptions = {}) => {
@@ -51,30 +53,48 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
   const nav = useMemo(() => ({ page, options, go }), [page, options, go]);
-
   const Page = PAGES[page];
-
-  let content: JSX.Element;
-  if (!started) content = <Welcome onStart={() => setStarted(true)} />;
-  else if (!state.agent) content = <Login onLogin={login} />;
-  else content = (
-    <div className="shell">
-      <Sidebar open={menu} onClose={() => setMenu(false)} />
-      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
-      <div className="main">
-        <Header title={TITLES[page]} onMenu={() => setMenu(true)} />
-        <main className="content" key={page + JSON.stringify(options)}>
-          <Page />
-        </main>
-      </div>
-    </div>
-  );
+  const screen = !started ? "welcome" : !state.agent ? "login" : "app";
 
   return (
     <InvestigationContext.Provider value={investigation}>
       <NavContext.Provider value={nav}>
-        {content}
-        <div className="crt" aria-hidden="true" />
+        <SystemAlertsProvider>
+          <div className="crt relative isolate min-h-screen">
+            <GridBackground />
+            <AnimatePresence mode="wait">
+              <motion.div key={screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: "blur(6px)" }} transition={{ duration: 0.35 }}>
+                {screen === "welcome" && <Welcome onStart={() => setStarted(true)} />}
+                {screen === "login" && <Login onLogin={login} />}
+                {screen === "app" && (
+                  <div className="md:grid md:grid-cols-[264px_1fr]">
+                    <Sidebar open={menu} onClose={() => setMenu(false)} />
+                    <AnimatePresence>
+                      {menu && (
+                        <motion.div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenu(false)} />
+                      )}
+                    </AnimatePresence>
+                    <div className="flex min-w-0 flex-col">
+                      <Header title={TITLES[page]} onMenu={() => setMenu(true)} />
+                      <AnimatePresence mode="wait">
+                        <motion.main
+                          key={page + JSON.stringify(options)}
+                          className="p-4 pb-16 md:p-8"
+                          initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <Page />
+                        </motion.main>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </SystemAlertsProvider>
       </NavContext.Provider>
     </InvestigationContext.Provider>
   );

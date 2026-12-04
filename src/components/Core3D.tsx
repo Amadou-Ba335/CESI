@@ -100,5 +100,5 @@ export function Core3D({ alert = false }: { alert?: boolean }) {
     };
   }, []);
 
-  return <canvas ref={ref} className="core3d" aria-label="Représentation 3D du noyau de données de CENTRAL" />;
+  return <canvas ref={ref} className="block h-[260px] w-full cursor-crosshair sm:h-[340px]" aria-label="Représentation 3D du noyau de données de CENTRAL" />;
 }

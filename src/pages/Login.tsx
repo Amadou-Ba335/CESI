@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { GlowCard } from "@/components/aceternity/GlowCard";
 
 const BOOT = [
   "Initialisation du canal sécurisé…",
@@ -26,28 +30,34 @@ export function Login({ onLogin }: { onLogin: (agent: string) => void }) {
   const submit = (e: FormEvent) => { e.preventDefault(); setStep(0); };
 
   return (
-    <div className="screen login">
-      <form className="login-box panel" onSubmit={submit}>
-        <p className="eyebrow">CENTRAL · Accès auditeur</p>
-        <h1>Connexion</h1>
-        <label>
-          <span>Identifiant attribué</span>
-          <input value="AUD-7731" readOnly className="mono" />
-        </label>
-        <label>
-          <span>Clé de session</span>
-          <input value="••••••••••••" readOnly className="mono" type="text" />
-        </label>
-        <button className="btn btn-primary" type="submit" disabled={step >= 0}>
-          <KeyRound size={16} /> Ouvrir la session
-        </button>
-        {step >= 0 && (
-          <ol className="boot mono" aria-live="polite">
-            {BOOT.slice(0, step + 1).map(l => <li key={l}>› {l}</li>)}
-          </ol>
-        )}
-        <p className="dim small">Toute activité est journalisée à partir de votre première connexion.</p>
-      </form>
+    <div className="grid min-h-screen place-items-center px-4 py-10">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
+        <GlowCard className="p-7">
+          <form className="grid gap-5" onSubmit={submit}>
+            <div>
+              <p className="eyebrow mb-2">CENTRAL · Accès auditeur</p>
+              <h1 className="text-3xl font-semibold tracking-tight">Connexion</h1>
+            </div>
+            <label className="grid gap-2 text-sm text-muted-foreground">Identifiant attribué
+              <Input value="AUD-7731" readOnly className="font-mono" />
+            </label>
+            <label className="grid gap-2 text-sm text-muted-foreground">Clé de session
+              <Input value="••••••••••••" readOnly className="font-mono" />
+            </label>
+            <Button type="submit" disabled={step >= 0}><KeyRound /> Ouvrir la session</Button>
+            <AnimatePresence>
+              {step >= 0 && (
+                <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="grid gap-1 overflow-hidden rounded-md border bg-background/80 p-3 font-mono text-xs text-primary" aria-live="polite">
+                  {BOOT.slice(0, step + 1).map(l => (
+                    <motion.li key={l} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}>› {l}</motion.li>
+                  ))}
+                </motion.ol>
+              )}
+            </AnimatePresence>
+            <p className="text-xs text-muted-foreground">Toute activité est journalisée à partir de votre première connexion.</p>
+          </form>
+        </GlowCard>
+      </motion.div>
     </div>
   );
 }

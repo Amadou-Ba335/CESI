@@ -16,7 +16,9 @@ Sept espaces : Tableau de bord (avec un noyau de données en 3D), Archives, Cito
 
 **Sans rien installer :** ouvrir `docs/index.html` par double-clic. Tout le site (code, style, 3D) est contenu dans ce seul fichier et fonctionne hors ligne.
 
-**En ligne :** GitHub → Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/docs`.
+**En ligne avec Vercel :** importer le dépôt sur vercel.com. Le fichier `vercel.json` règle tout : build `npm run build`, dossier de sortie `docs`.
+
+**En ligne avec GitHub Pages :** Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/docs`.
 
 **Pour développer :**
 
@@ -29,6 +31,10 @@ npm run build    # régénère docs/index.html
 ## Technique
 
 - React 18 + TypeScript, Vite 5
+- Tailwind CSS pour la mise en forme, thème sombre en variables CSS
+- shadcn/ui (Button, Card, Badge, Input, Textarea, Select, Tabs, sur Radix UI) pour les composants
+- Effets façon Aceternity UI : Spotlight, grille de fond, cartes lumineuses sous le pointeur, texte qui apparaît mot à mot
+- Motion pour les animations : transitions entre pages, sidebar animée, apparition progressive des cartes, compteur animé, alertes système
 - Three.js pour le noyau 3D du tableau de bord
 - Lucide React pour les icônes
 - `vite-plugin-singlefile` : le build produit un seul fichier HTML, ouvrable par double-clic
@@ -36,7 +42,11 @@ npm run build    # régénère docs/index.html
 
 ```
 src/
-├── components/   Sidebar, Header, StatusBadge, ArchiveCard, AnomalyCounter, InvestigationForm, FlagButton, Core3D
+├── components/   Sidebar, Header, StatusBadge, ArchiveCard, AnomalyCounter, InvestigationForm, FlagButton, Core3D, SystemAlerts
+│   ├── ui/          composants shadcn/ui
+│   ├── aceternity/  Spotlight, GridBackground, GlowCard, TextGenerate
+│   └── motion/      AnimatedNumber, Reveal
+├── lib/          utils (cn)
 ├── pages/        Welcome, Login, Dashboard, Archives, Citizens, Timeline, Terminal, Investigation, ArchiveZero
 ├── data/         archives, citizens, events, anomalies
 ├── hooks/        useInvestigation
@@ -126,4 +136,4 @@ CENTRAL vérifie que l'élément, la nature et le raisonnement concordent, puis 
 - **Pertinence (30 %) :** chaque anomalie est une pièce du même récit (CENTRAL, MIROIR, Varo) et fait avancer l'enquête.
 - **Qualité d'intégration (30 %) :** les anomalies sont des données plausibles dans une interface crédible (métadonnées, registre, journal, compteur) ; aucune n'est signalée visuellement.
 - **Originalité (20 %) :** anomalies documentaires, temporelles, comportementales (compteur qui change après une action), visuelles (message éphémère) et narratives (le visiteur est le sujet).
-- **Jouabilité (20 %) :** exploration libre, signalement argumenté, retours clairs, deux indices progressifs par anomalie, fragments qui guident vers la conclusion, progression sauveg
+- **Jouabilité (20 %) :** exploration libre, signalement argumenté, retours clairs, deux indices progressifs par anomalie, fragments qui guident vers la conclusion, progression sauvegardée.

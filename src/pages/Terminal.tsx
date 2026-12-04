@@ -1,16 +1,39 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ANOMALIES } from "../data/anomalies";
-import { ARCHIVES } from "../data/archives";
-import { CITIZENS } from "../data/citizens";
-import { FlagButton } from "../components/FlagButton";
-import { useInvestigation } from "../hooks/useInvestigation";
-import { useNav } from "../nav";
-import { DAY, fmtDateTime } from "../time";
+import { motion } from "motion/react";
+import { ANOMALIES } from "@/data/anomalies";
+import { ARCHIVES } from "@/data/archives";
+import { CITIZENS } from "@/data/citizens";
+import { FlagButton } from "@/components/FlagButton";
+import { useInvestigation } from "@/hooks/useInvestigation";
+import { useNav } from "@/nav";
+import { DAY, fmtDateTime } from "@/time";
+import { cn } from "@/lib/utils";
 
-interface Line { id: number; text: string; tone?: "dim" | "ok" | "warn" | "danger" | "input" | "ghost" }
+interface Line { id: number; text: string; tone?: "dim" | "ok" | "warn" | "danger" | "input" | "ghost"; typed?: boolean }
 
 let uid = 0;
 const L = (text: string, tone?: Line["tone"]): Line => ({ id: ++uid, text, tone });
+
+const TONES: Record<string, string> = {
+  dim: "text-muted-foreground",
+  ok: "text-primary",
+  warn: "text-warn",
+  danger: "text-destructive",
+  input: "text-white",
+  ghost: "ghost-line",
+  plain: "text-foreground/90",
+};
+
+/** Ligne qui s'écrit caractère par caractère (effet machine à écrire). */
+function TypedLine({ line, onDone }: { line: Line; onDone: (id: number) => void }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (n >= line.text.length) { onDone(line.id); return; }
+    const t = window.setTimeout(() => setN(v => Math.min(line.text.length, v + 3)), 12);
+    return () => window.clearTimeout(t);
+  }, [n, line, onDone]);
+  return <>{line.text.slice(0, n)}<span className="ml-px inline-block h-[1.05em] w-[7px] translate-y-[2px] animate-blink bg-primary" /></>;
+}
 
 const GHOST = "[canal non identifié] ils savent que vous êtes revenu · REF ARC-000-Ω";
 
@@ -21,6 +44,8 @@ export function Terminal() {
     L("CENTRAL · terminal auditeur · v4.9.2049", "dim"),
     L(`Session ${state.agent ?? "—"} ouverte. Tapez « aide » pour la liste des commandes.`, "dim"),
   ]);
+  const [typedUpTo, setTypedUpTo] = useState(0);
+  const markDone = (id: number) => setTypedUpTo(v => Math.max(v, id));
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [hIdx, setHIdx] = useState(-1);
@@ -114,6 +139,7 @@ export function Terminal() {
       }
       case "effacer":
       case "clear":
+        setTypedUpTo(uid);
         return setLines([]);
       default:
         return print(L(`Commande inconnue : ${cmd}. Tapez « aide ».`, "warn"));
@@ -142,24 +168,46 @@ export function Terminal() {
   };
 
   return (
-    <div className="page">
-      <div className="row between">
-        <p className="lead">Canal de commande réservé aux auditeurs. Tout ce que vous tapez est journalisé.</p>
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-muted-foreground">Canal de commande réservé aux auditeurs. Tout ce que vous tapez est journalisé.</p>
         <FlagButton label="Signaler" />
       </div>
-      <section className="panel terminal" onClick={() => field.current?.focus()}>
-        <div className="term-out mono" role="log" aria-live="polite">
-          {lines.map(l => <div key={l.id} className={`tl tl-${l.tone ?? "plain"}`}>{l.text}</div>)}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-xl border bg-[#040607] shadow-[0_0_60px_-20px_hsl(var(--primary)/.45)]"
+        onClick={() => field.current?.focus()}
+      >
+        <div className="flex items-center gap-2 border-b bg-card/60 px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-destructive/80" /><span className="h-2.5 w-2.5 rounded-full bg-warn/80" /><span className="h-2.5 w-2.5 rounded-full bg-primary/80" />
+          <span className="ml-auto font-mono text-[11px] tracking-widest text-muted-foreground">central://terminal</span>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,.55))]" />
+        <div className="relative h-[min(56vh,520px)] overflow-auto whitespace-pre-wrap px-5 py-4 font-mono text-[12px] sm:text-[13.5px]" role="log" aria-live="polite" data-testid="term-out">
+          {(() => {
+            // Les lignes s'écrivent l'une après l'autre ; le message fantôme et la saisie s'affichent d'un coup.
+            const pendingIdx = lines.findIndex(l => l.tone !== "ghost" && l.tone !== "input" && l.id > typedUpTo);
+            return lines.map((l, i) => {
+              if (pendingIdx !== -1 && i > pendingIdx && l.tone !== "ghost") return null;
+              const typing = i === pendingIdx;
+              return (
+                <div key={l.id} className={cn("min-h-[1.5em]", TONES[l.tone ?? "plain"])}>
+                  {typing ? <TypedLine line={l} onDone={markDone} /> : l.text}
+                </div>
+              );
+            });
+          })()}
           <div ref={bottom} />
         </div>
-        <form className="term-in mono" onSubmit={submit}>
-          <span className="ok-text">AUD@central:~$</span>
-          <input ref={field} value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey} aria-label="Commande" autoComplete="off" spellCheck={false} autoFocus />
+        <form className="relative flex items-center gap-3 border-t px-5 py-3 font-mono text-[12px] sm:text-[13.5px]" onSubmit={submit}>
+          <span className="text-primary">AUD@central:~$</span>
+          <input ref={field} value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey} aria-label="Commande" autoComplete="off" spellCheck={false} autoFocus className="min-w-0 flex-1 bg-transparent text-white caret-primary outline-none" />
         </form>
-      </section>
-      <div className="quick">
+      </motion.section>
+      <div className="flex flex-wrap gap-2">
         {["aide", "statut", "journal", "archives"].map(c => (
-          <button key={c} className="chip mono" onClick={() => { print(L(`› ${c}`, "input")); run(c); }}>{c}</button>
+          <button key={c} className="rounded-full border bg-secondary/60 px-3 py-1 font-mono text-xs transition-colors hover:border-primary/60 hover:text-primary" onClick={() => { print(L(`› ${c}`, "input")); run(c); }}>{c}</button>
         ))}
       </div>
     </div>
