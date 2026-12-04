@@ -1,3 +1,5 @@
+(function () {
+"use strict";
 /* Le Hub, 1987 · CESI Saint-Nazaire
    Défi « Bug dans la matrice », Nuit de l'Info.
    Spoilers : la liste des anomalies est dans le README. */
@@ -167,7 +169,8 @@ let mottoFlipped = false;
   }, { rootMargin: "-45% 0px -50% 0px" });
   document.querySelectorAll("main section[id]").forEach(s => spy.observe(s));
 
-  // Apparition au défilement
+  // Apparition au défilement (le contenu reste visible si ce script ne tourne pas)
+  document.documentElement.classList.add("js");
   const items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const ro = new IntersectionObserver(es => {
@@ -285,7 +288,8 @@ initScene().catch(err => {
 });
 
 async function initScene() {
-  const THREE = await import("three");
+  const THREE = window.THREE;
+  if (!THREE) throw new Error("Three.js non chargé");
   const canvas = $("scene");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -446,3 +450,5 @@ async function initScene() {
   }
   frame();
 }
+
+})();

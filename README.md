@@ -9,9 +9,8 @@ Le site se présente comme la brochure du hub CESI de Saint-Nazaire, édition 19
 Aucune installation ni compilation : HTML, CSS et JavaScript, avec Three.js inclus dans `vendor/`.
 
 - **En ligne** : activer GitHub Pages sur la branche `main` (Settings → Pages → Deploy from a branch → `main` / root).
-- **En local** : il faut un petit serveur, car les modules JavaScript ne se chargent pas en `file://`.
-  - VS Code : extension « Live Server », clic droit sur `index.html` → *Open with Live Server*.
-  - ou `python -m http.server 8000` dans ce dossier, puis http://localhost:8000
+- **En local** : double-cliquer sur `index.html` suffit (la 3D fonctionne aussi hors ligne).
+  - Option confort : extension VS Code « Live Server », clic droit sur `index.html` → *Open with Live Server*.
 
 ## Structure
 
@@ -20,7 +19,7 @@ Aucune installation ni compilation : HTML, CSS et JavaScript, avec Three.js incl
 | `index.html` | Contenu de la brochure |
 | `style.css` | Style rétro (papier, encre, jaune CESI) |
 | `main.js` | Scène 3D, illustrations de l'équipe, carnet d'enquête |
-| `vendor/three.module.js` | Three.js r160 (copie locale, fonctionne hors ligne) |
+| `vendor/three.min.js` | Three.js r160 (copie locale, fonctionne hors ligne et en `file://`) |
 
 ## Document explicatif des incohérences
 
