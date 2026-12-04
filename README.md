@@ -1,111 +1,129 @@
-# Le Hub, 1987 · CESI Saint-Nazaire
+# ARCHIVE 0
 
-Projet pour le défi **« Bug dans la matrice »** (Nuit de l'Info, hub CESI Saint-Nazaire, thème « Créativité humaine »).
+**CENTRAL Intelligence Archive · système classifié**
 
-Le site se présente comme la brochure du hub CESI de Saint-Nazaire, édition 1987 : esthétique rétro imprimée, illustrations au trait, maquette 3D du campus et des chantiers navals. Quelque chose cloche dans cette brochure. Le visiteur dispose d'un **carnet d'enquête** (bouton en bas à droite) : il active la loupe, clique sur ce qui lui paraît anormal, et peut demander des indices.
+> « Toutes les vérités sont archivées. Sauf celle qui nous concerne. »
 
-## Lancer le site
+Projet pour le défi **« Bug dans la matrice »** de la Nuit de l'Info (hub CESI Saint-Nazaire, thème « Créativité humaine »).
 
-Aucune installation ni compilation : HTML, CSS et JavaScript, avec Three.js inclus dans `vendor/`.
+## Le projet
 
-- **En ligne** : activer GitHub Pages sur la branche `main` (Settings → Pages → Deploy from a branch → `main` / root).
-- **En local** : double-cliquer sur `index.html` suffit (la 3D fonctionne aussi hors ligne).
-  - Option confort : extension VS Code « Live Server », clic droit sur `index.html` → *Open with Live Server*.
+2049. Une organisation, CENTRAL, conserve la mémoire numérique de l'humanité et certifie que chaque donnée est fiable. Le visiteur reçoit un accès temporaire d'**auditeur** (AUD-7731) pour vérifier la cohérence des archives. En explorant librement les archives, les dossiers des citoyens, la chronologie et le terminal, il repère des contradictions, les signale avec un raisonnement argumenté et reconstitue peu à peu l'identifiant d'une archive qui n'est censée pas exister : **ARCHIVE 0**.
 
-## Structure
+Sept espaces : Tableau de bord (avec un noyau de données en 3D), Archives, Citoyens, Chronologie, Terminal, Enquête, Archive 0.
 
-| Fichier | Rôle |
-|---|---|
-| `index.html` | Contenu de la brochure |
-| `style.css` | Style rétro (papier, encre, jaune CESI) |
-| `main.js` | Scène 3D, illustrations de l'équipe, carnet d'enquête |
-| `vendor/three.min.js` | Three.js r160 (copie locale, fonctionne hors ligne et en `file://`) |
+## Lancer le projet
+
+**Sans rien installer :** ouvrir `docs/index.html` par double-clic. Tout le site (code, style, 3D) est contenu dans ce seul fichier et fonctionne hors ligne.
+
+**En ligne :** GitHub → Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/docs`.
+
+**Pour développer :**
+
+```bash
+npm install
+npm run dev      # serveur de développement
+npm run build    # régénère docs/index.html
+```
+
+## Technique
+
+- React 18 + TypeScript, Vite 5
+- Three.js pour le noyau 3D du tableau de bord
+- Lucide React pour les icônes
+- `vite-plugin-singlefile` : le build produit un seul fichier HTML, ouvrable par double-clic
+- LocalStorage pour sauvegarder la progression (aucun serveur, aucune donnée envoyée)
+
+```
+src/
+├── components/   Sidebar, Header, StatusBadge, ArchiveCard, AnomalyCounter, InvestigationForm, FlagButton, Core3D
+├── pages/        Welcome, Login, Dashboard, Archives, Citizens, Timeline, Terminal, Investigation, ArchiveZero
+├── data/         archives, citizens, events, anomalies
+├── hooks/        useInvestigation
+├── services/     storageService
+└── types/
+```
+
+## Mécanique d'enquête
+
+Il n'y a pas de bouton « découvrir l'anomalie ». Pour faire confirmer une incohérence, le visiteur ouvre l'espace **Enquête** et remplit un signalement :
+
+1. l'élément concerné (archive, citoyen, événement ou élément du système, parmi de nombreuses fausses pistes) ;
+2. la nature de l'incohérence ;
+3. son raisonnement, en texte libre.
+
+CENTRAL vérifie que l'élément, la nature et le raisonnement concordent, puis répond « Incohérence confirmée. Référence ANM-00X enregistrée. » et le compteur avance. Chaque anomalie confirmée libère un **fragment** de l'identifiant d'ARCHIVE 0 avec sa position. Chaque anomalie dispose de deux indices progressifs. Toutes les anomalies sont reproductibles : rien n'est aléatoire.
+
+---
 
 ## Document explicatif des incohérences
 
-> ⚠️ **À l'attention du jury : à consulter uniquement après l'évaluation**, pour préserver l'effet de découverte.
+> ⚠️ À consulter uniquement après l'évaluation.
 
 ### Présentation rapide
 
-**Le Hub, 1987** est la fausse brochure du hub CESI de Saint-Nazaire, telle qu'elle aurait été imprimée en 1987 : papier jauni, encre gris anthracite, jaune CESI, illustrations au trait et maquette 3D du campus face aux chantiers navals. Tout y paraît sérieux et rassurant. Pourtant, la matrice qui a « imprimé » cette brochure dysfonctionne : le temps recule, des visages se dupliquent, la devise se réécrit.
-
-Le parti pris répond au thème **« Créativité humaine »** : à l'heure où l'IA uniformise les interfaces, nous proposons un objet fait main, imparfait, où l'on ne trouve les failles qu'en **regardant vraiment**. Le message final du site le résume : *« Aucune machine ne remplace un regard humain. »*
-
-**Mécanique d'enquête.** Un carnet d'enquête (bouton en bas à droite) permet d'activer une loupe : le visiteur clique sur ce qui lui paraît anormal. Une vraie anomalie est consignée dans le carnet avec son titre et son emplacement ; un clic ailleurs affiche « R.A.S. ». Le bouton « Un indice ? » donne, une par une, des pistes sur les anomalies restantes. La progression s'affiche sous la forme « x anomalie(s) sur 8 » et reste enregistrée dans le navigateur.
+**ARCHIVE 0** est une enquête interactive dans l'interface sombre de CENTRAL, l'organisation qui, en 2049, conserve et certifie les archives de l'humanité. Le visiteur y entre comme auditeur. Les huit incohérences ne sont pas des erreurs isolées : chacune est une pièce d'un même récit, et les sept premières livrent chacune un fragment de l'identifiant qui ouvre la dernière, ARCHIVE 0. Le défi « Bug dans la matrice » rejoint ainsi le thème « Créativité humaine » : la machine certifie que tout est conforme, seul un regard humain voit ce qui cloche.
 
 ### Nombre d'incohérences
 
-**8 incohérences**, plus un indice bonus non compté.
+**8 incohérences** : 7 à découvrir librement, dans n'importe quel ordre, et 1 finale qui les relie toutes. La difficulté progresse du niveau 1 (facile) au niveau 4 (très difficile).
 
-| # | Incohérence | Type | Emplacement |
-|---|---|---|---|
-| 1 | L'horloge remonte le temps | Dysfonctionnement de la réalité | En-tête, « Heure locale » |
-| 2 | Les ombres fuient vers le soleil | Incohérence visuelle (3D) | Maquette 3D de l'accueil |
-| 3 | Un 31 novembre au calendrier | Contradiction d'information | Agenda de la saison |
-| 4 | Un code QR dans une brochure de 1987 | Anachronisme | Contact, coupon-réponse |
-| 5 | Deux professeurs, un seul visage | Incohérence visuelle et narrative | L'équipe pédagogique |
-| 6 | La devise s'inverse | Dysfonctionnement de la réalité | Accueil, après la visite |
-| 7 | Le S du logo en miroir | Incohérence visuelle (identité) | Pied de page |
-| 8 | 600 apprenants… ou 60 ? | Contradiction d'information | Campus et Contact |
+| # | Incohérence | Type | Emplacement | Fragment |
+|---|---|---|---|---|
+| ANM-001 | Le document impossible | Temporelle / documentaire | Archives · DOC-2049-114 | O (pos. 4) |
+| ANM-002 | Le citoyen inexistant | Identité | Citoyens · dossier CIT-0417 vs registre | 0 (pos. 7) |
+| ANM-003 | L'événement qui n'a jamais eu lieu | Contradiction entre sources | Chronologie vs DOC-2043-007 | M (pos. 1) |
+| ANM-004 | Le message fantôme | Comportementale / visuelle | Terminal | R (pos. 6) |
+| ANM-005 | La surveillance inversée | Temporelle / traçabilité | Tableau de bord vs commande `journal` | I (pos. 2) |
+| ANM-006 | L'interface instable | Comportementale | Tableau de bord · compteur de citoyens | I (pos. 5) |
+| ANM-007 | Le dossier supprimé | Référence fantôme | DOC-1999, cité dans 3 autres endroits | R (pos. 3) |
+| ANM-008 | ARCHIVE 0 | Narrative (révélation) | Espace Archive 0 · identifiant `MIROIR0` | — |
 
 ### Détail de chaque incohérence
 
-#### 1. L'horloge remonte le temps
-- **Description :** l'horloge « Heure locale, Saint-Nazaire » affiche l'heure réelle au chargement de la page, puis décompte au lieu d'avancer : 14:32:10, 14:32:09, 14:32:08…
-- **Emplacement :** en-tête, en haut à droite, visible sur toute la visite.
-- **Intention :** c'est le premier signe, toujours sous les yeux, que le temps de la matrice déraille. Il pose aussi la question centrale du site : on est en 1987, mais l'horloge connaît l'heure d'aujourd'hui.
-- **Indice du carnet :** « Le temps, ici, va-t-il vraiment dans le bon sens ? »
+#### ANM-001 · Le document impossible (niveau 1)
+- **Description :** le rapport annuel sur l'intégrité des archives a été créé le 14/03/2049 mais sa dernière modification date du 02/11/2047, avant sa création.
+- **Emplacement :** Archives → DOC-2049-114, tableau des métadonnées.
+- **Intention :** premier indice que l'organisation qui certifie « 100 % d'intégrité » falsifie ses propres documents.
 
-#### 2. Les ombres fuient vers le soleil
-- **Description :** dans la maquette 3D, le soleil est dessiné en haut à gauche, au fond de la scène. Mais la lumière réelle vient de l'avant-droite : toutes les ombres des bâtiments et des grues tombent donc **vers** le soleil au lieu de s'en éloigner.
-- **Emplacement :** maquette 3D de l'accueil. Avec la loupe, cliquer sur le soleil ou sur un objet qui projette une ombre.
-- **Intention :** une contradiction physique que l'on ressent avant de pouvoir la nommer. La scène paraît juste au premier regard ; il faut relier deux éléments éloignés pour comprendre ce qui cloche.
-- **Indice du carnet :** « Regardez d'où vient la lumière, puis où tombent les ombres. »
+#### ANM-002 · Le citoyen inexistant (niveau 1)
+- **Description :** Elian Varo (CIT-0417) possède un dossier complet, mais le registre officiel, qui « fait foi », passe de CIT-0416 à CIT-0418. Une recherche de 0417 (ou `citoyen 0417` dans le terminal) répond « aucun enregistrement ».
+- **Emplacement :** Citoyens → onglet Dossiers détaillés vs onglet Registre officiel.
+- **Intention :** introduire le personnage central. Son dossier mentionne le programme MIROIR, sept audits sans rapport et une mémoire réinitialisée.
 
-#### 3. Un 31 novembre au calendrier
-- **Description :** le troisième événement de l'agenda, la « Nuit de la programmation : 12 heures pour coder un projet en équipe », est daté du **mardi 31 novembre 1987**. Novembre n'a que 30 jours. Toutes les autres dates de l'agenda sont exactes, jour de la semaine compris (et le 1ᵉʳ décembre 1987 était bien un mardi).
-- **Emplacement :** section « Agenda de la saison », troisième ligne.
-- **Intention :** une contradiction d'information cachée dans une liste où tout le reste est vérifiable. C'est aussi un clin d'œil à la Nuit de l'Info : la seule date impossible est celle de la nuit de code.
-- **Indice du carnet :** « Trente jours ont septembre, avril, juin et… »
+#### ANM-003 · L'événement qui n'a jamais eu lieu (niveau 2)
+- **Description :** la chronologie place l'effondrement du Réseau continental le 17 octobre 2041, alors que le rapport de la commission d'enquête (DOC-2043-007), cité comme source, le date du 17 octobre 2039.
+- **Emplacement :** Chronologie (EVT-04) et Archives → DOC-2043-007.
+- **Intention :** montrer que même l'histoire « certifiée » est réécrite ; c'est cet événement qui a justifié l'extension du pouvoir de CENTRAL.
 
-#### 4. Un code QR dans une brochure de 1987
-- **Description :** les coordonnées du hub donnent un accès Minitel (« 3615 CESI »), ce qui est cohérent avec l'époque. Juste à côté, le coupon-réponse invite à « scanner le code ci-dessous » : un **code QR**, une technologie inventée en 1994 et popularisée bien plus tard.
-- **Emplacement :** section « Nous rejoindre », coupon-réponse, à côté de l'adresse et du 3615.
-- **Intention :** un anachronisme : le présent fuit dans le passé. Le placer à côté du 3615 rend le décalage lisible pour qui prend le temps de lire le coupon.
-- **Indice du carnet :** « En 1987, on tapait 3615. Rien d'autre. »
+#### ANM-004 · Le message fantôme (niveau 2)
+- **Description :** 6 secondes après l'ouverture du terminal (puis toutes les 40 s), une ligne rouge apparaît 1,8 s puis s'efface sans laisser de trace : « [canal non identifié] ils savent que vous êtes revenu · REF ARC-000-Ω ». La commande `recherche ARC-000` répond que l'archive n'existe pas.
+- **Emplacement :** Terminal.
+- **Intention :** quelqu'un (Varo lui-même, lors d'une itération précédente) tente de prévenir l'auditeur. Le code ARC-000-Ω mène à l'espace Archive 0.
 
-#### 5. Deux professeurs, un seul visage
-- **Description :** dans l'équipe pédagogique, **M. Yann Le Goff** (Informatique & réseaux) et **M. Pierre Moreau** (Industrie navale) ont exactement le même portrait : même coiffure, mêmes lunettes, même moustache, même grain de beauté, même pin's jaune. Seuls le nom et la discipline changent.
-- **Emplacement :** section « L'équipe pédagogique ». Les deux portraits ne sont pas côte à côte.
-- **Intention :** la machine duplique au lieu de créer. C'est l'incohérence la plus proche du thème : là où chaque visage humain est unique, la matrice recopie un modèle.
-- **Indice du carnet :** « Chaque visage est unique. Normalement. »
+#### ANM-005 · La surveillance inversée (niveau 2)
+- **Description :** le tableau de bord indique la date et l'heure de la première connexion. La commande `journal` du terminal montre une consultation d'ARC-000-Ω par AUD-7731 trois jours **avant** cette première connexion.
+- **Emplacement :** Tableau de bord (« Première connexion ») et Terminal (`journal`).
+- **Intention :** suggérer que le visiteur est déjà venu, et qu'on lui a fait oublier.
 
-#### 6. La devise s'inverse
-- **Description :** sur l'accueil, la devise du hub est « L'humain avant la machine. ». Une fois que le visiteur a fait défiler la page jusqu'à la section Contact, puis est remonté, elle est devenue **« La machine avant l'humain. »**. Le changement se produit hors de l'écran, sans animation.
-- **Emplacement :** accueil, sous le titre principal. Avant le changement, la loupe y affiche « R.A.S. ».
-- **Intention :** la réalité se réécrit quand on ne la regarde pas. Seuls les visiteurs qui ont parcouru toute la brochure et qui relisent le début peuvent la remarquer. Elle récompense la visite complète et l'attention à ce qu'on croyait déjà connaître.
-- **Indice du carnet :** « Relisez la devise… en remontant tout en haut. »
+#### ANM-006 · L'interface instable (niveau 3)
+- **Description :** le compteur « Citoyens archivés » affiche 8 412 337. Après « Lancer une vérification d'intégrité », qui conclut « 0 incohérence détectée », il affiche 8 412 336. Rien d'autre ne change.
+- **Emplacement :** Tableau de bord (et commande `statut` du terminal).
+- **Intention :** la machine efface un citoyen pendant qu'elle certifie que tout est conforme. Seul un humain attentif qui a relevé le chiffre avant peut le voir.
 
-#### 7. Le S du logo en miroir
-- **Description :** dans le logo du pied de page, le **S** de CESI est retourné horizontalement. Le logo de l'en-tête, lui, est correct.
-- **Emplacement :** pied de page.
-- **Intention :** un glitch sur l'identité de marque. Le logo est l'élément que l'œil ne lit plus, justement parce qu'il est partout ; l'altérer teste l'attention aux détails familiers.
-- **Indice du carnet :** « Le logo du bas se regarde-t-il dans un miroir ? »
+#### ANM-007 · Le dossier supprimé (niveau 3)
+- **Description :** DOC-1999 « Projet MIROIR » est marqué SUPPRIMÉ, « toutes les références ont été purgées ». Il reste pourtant cité dans le rapport annuel DOC-2049-114, dans le dossier d'Elian Varo et dans la chronologie (premier programme d'audit humain, 2034).
+- **Emplacement :** Archives → filtre Supprimées, et les trois références croisées.
+- **Intention :** donner au visiteur le mot-clé MIROIR, qui est aussi l'identifiant d'ARCHIVE 0.
 
-#### 8. 600 apprenants… ou 60 ?
-- **Description :** la section Campus annonce **600** « apprenants chaque année ». La section Contact invite à rejoindre « nos **60** apprenants ».
-- **Emplacement :** chiffres clés de la section « Le campus » et premier paragraphe de « Nous rejoindre ». La loupe accepte les deux emplacements.
-- **Intention :** une contradiction chiffrée, qui demande de recouper deux passages éloignés. Elle fait écho à la démarche de l'ingénieur : vérifier une donnée plutôt que la croire.
-- **Indice du carnet :** « Comptez les apprenants. Deux fois. »
-
-#### Bonus (non compté) : la console
-En ouvrant la console du navigateur, on lit : **« MATRICE v1.987 · 8 secteurs corrompus détectés. Ouvrez l'œil, pas le code. »** Ce message confirme le nombre d'anomalies aux plus curieux, tout en rappelant que l'enquête se joue à l'œil, pas en lisant le code source.
+#### ANM-008 · ARCHIVE 0 (niveau 4)
+- **Description :** les sept fragments, classés par position, forment l'identifiant `MIROIR0`. Saisi dans l'espace Archive 0, il ouvre le « Protocole MIROIR » : CENTRAL a introduit volontairement ces incohérences pour tester si un humain voit ce que ses contrôles automatiques certifient conformes. Le sujet AUD-7731 est Elian Varo (CIT-0417), retiré du registre ; les sept itérations précédentes ont échoué et sa mémoire a été réinitialisée.
+- **Emplacement :** espace Archive 0 (menu latéral).
+- **Intention :** révélation finale qui relie les sept anomalies : le visiteur n'était pas l'auditeur des archives, il était l'archive auditée. Le bouton « Réinitialiser la mémoire » permet de recommencer, comme les itérations précédentes.
 
 ### Récapitulatif au regard des critères
 
-| Critère | Réponse du projet |
-|---|---|
-| **Pertinence (30 %)** | Chaque anomalie découle de l'univers : brochure de 1987 (QR, 3615), territoire nazairien (maquette des chantiers), identité CESI (logo, devise), thème de la créativité humaine (visages dupliqués, devise inversée). |
-| **Qualité d'intégration (30 %)** | Aucune anomalie n'est signalée visuellement. Plusieurs ne se voient qu'en comparant deux zones (ombres et soleil, 600 et 60, deux portraits) ou qu'après la visite complète (devise). |
-| **Originalité (20 %)** | Des anomalies qui évoluent dans le temps (horloge, devise) et une 3D où l'erreur est dans la lumière elle-même. Ensemble, elles racontent une matrice qui dérape, plutôt qu'une liste de pièges. |
-| **Jouabilité (20 %)** | Loupe et carnet d'enquête, retour immédiat (« Anomalie ! » ou « R.A.S. »), indices à la demande, compteur sur 8, progression sauvegardée, message final quand l'enquête est bouclée. |
+- **Pertinence (30 %) :** chaque anomalie est une pièce du même récit (CENTRAL, MIROIR, Varo) et fait avancer l'enquête.
+- **Qualité d'intégration (30 %) :** les anomalies sont des données plausibles dans une interface crédible (métadonnées, registre, journal, compteur) ; aucune n'est signalée visuellement.
+- **Originalité (20 %) :** anomalies documentaires, temporelles, comportementales (compteur qui change après une action), visuelles (message éphémère) et narratives (le visiteur est le sujet).
+- **Jouabilité (20 %) :** exploration libre, signalement argumenté, retours clairs, deux indices progressifs par anomalie, fragments qui guident vers la conclusion, progression sauveg
