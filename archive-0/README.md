@@ -20,12 +20,21 @@ Sept espaces : Tableau de bord (avec un noyau de données en 3D), Archives, Cito
 
 **En ligne avec GitHub Pages :** Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/docs`.
 
+**Avec Supabase (progression, signalements vérifiés côté serveur, classement) :**
+
+1. Dans Supabase → *SQL Editor*, coller tout le contenu de `supabase/schema.sql` puis *Run*. Le script crée les tables, les politiques RLS, les fonctions de vérification et insère les données du jeu. Il peut être relancé sans risque.
+2. Dans Supabase → *Project Settings* → *API*, relever l'**URL du projet** et la clé **publishable** (ou *anon public*). Ne jamais utiliser ni partager la clé `service_role` / `secret`.
+3. En local, copier `.env.example` en `.env.local` et y mettre ces deux valeurs. Sur Vercel : *Settings* → *Environment Variables* → `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis redéployer.
+
+Sans ces variables, ou sans réseau, le jeu passe en **mode local** : tout reste jouable, la progression est gardée dans le navigateur et seul le classement disparaît.
+
 **Pour développer :**
 
 ```bash
 npm install
 npm run dev      # serveur de développement
 npm run build    # régénère docs/index.html
+node supabase/build-sql.mjs   # régénère supabase/schema.sql à partir de src/data
 ```
 
 ## Technique
@@ -38,20 +47,26 @@ npm run build    # régénère docs/index.html
 - Three.js pour le noyau 3D du tableau de bord
 - Lucide React pour les icônes
 - `vite-plugin-singlefile` : le build produit un seul fichier HTML, ouvrable par double-clic
-- LocalStorage pour sauvegarder la progression (aucun serveur, aucune donnée envoyée)
+- Supabase (PostgreSQL) : contenu du jeu, joueurs, signalements, classement. Les réponses ne sont jamais envoyées au navigateur : la table des anomalies est privée et les signalements sont vérifiés par des fonctions SQL (`submit_report`, `unlock_archive_zero`). RLS activé sur toutes les tables, lecture publique limitée aux archives, citoyens et événements, 20 signalements par minute au maximum.
+- LocalStorage pour garder la session et la progression, avec vérification locale si Supabase est injoignable
 
 ```
 src/
-├── components/   Sidebar, Header, StatusBadge, ArchiveCard, AnomalyCounter, InvestigationForm, FlagButton, Core3D, SystemAlerts
+├── components/   Sidebar, Header, StatusBadge, ArchiveCard, AnomalyCounter, InvestigationForm, FlagButton, Core3D, SystemAlerts, Leaderboard
 │   ├── ui/          composants shadcn/ui
 │   ├── aceternity/  Spotlight, GridBackground, GlowCard, TextGenerate
 │   └── motion/      AnimatedNumber, Reveal
 ├── lib/          utils (cn)
 ├── pages/        Welcome, Login, Dashboard, Archives, Citizens, Timeline, Terminal, Investigation, ArchiveZero
 ├── data/         archives, citizens, events, anomalies
-├── hooks/        useInvestigation
-├── services/     storageService
+├── hooks/        useInvestigation, useGameData
+├── services/     storageService, supabase, api
 └── types/
+supabase/
+├── schema.sql        script complet à exécuter dans le SQL Editor (généré)
+├── schema.head.sql   tables et politiques RLS
+├── schema.functions.sql  fonctions de vérification et classement
+└── build-sql.mjs     génère schema.sql avec les données de src/data
 ```
 
 ## Mécanique d'enquête

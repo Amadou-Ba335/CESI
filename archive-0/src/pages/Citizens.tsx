@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { CITIZENS } from "@/data/citizens";
+import { useGameData } from "@/hooks/useGameData";
 import { FlagButton } from "@/components/FlagButton";
 import { GlowCard } from "@/components/aceternity/GlowCard";
 import { Item, Stagger } from "@/components/motion/Reveal";
@@ -23,11 +23,12 @@ function Avatar({ name, large = false }: { name: string; large?: boolean }) {
 
 export function Citizens() {
   const { options, go } = useNav();
+  const { citizens: CITIZENS } = useGameData();
   const [open, setOpen] = useState<string | null>(options.citizen ?? null);
   const [query, setQuery] = useState("");
 
   const dossiers = CITIZENS.filter(c => c.hasDossier);
-  const registry = useMemo(() => CITIZENS.filter(c => c.registered), []);
+  const registry = useMemo(() => CITIZENS.filter(c => c.registered), [CITIZENS]);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return registry.filter(c => !q || `${c.id} ${c.name} ${c.city}`.toLowerCase().includes(q));

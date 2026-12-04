@@ -10,6 +10,10 @@ export interface ReportLog {
 
 export interface SavedState {
   agent: string | null;
+  pseudo: string | null;
+  /** Session serveur (Supabase) : identifiant et jeton secret du joueur */
+  playerId: string | null;
+  token: string | null;
   loginAt: number | null;
   found: number[];
   hints: Record<number, number>;
@@ -19,6 +23,9 @@ export interface SavedState {
 
 export const EMPTY_STATE: SavedState = {
   agent: null,
+  pseudo: null,
+  playerId: null,
+  token: null,
   loginAt: null,
   found: [],
   hints: {},

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -14,20 +14,26 @@ const BOOT = [
   "Accès temporaire accordé.",
 ];
 
-export function Login({ onLogin }: { onLogin: (agent: string) => void }) {
+export function Login({ onLogin }: { onLogin: (pseudo: string) => Promise<void> }) {
   const [step, setStep] = useState(-1);
+  const [pseudo, setPseudo] = useState("");
+  const fired = useRef(false);
 
   useEffect(() => {
     if (step < 0) return;
     if (step >= BOOT.length) {
-      const t = window.setTimeout(() => onLogin("AUD-7731"), 500);
+      const t = window.setTimeout(() => {
+        if (fired.current) return;
+        fired.current = true;
+        void onLogin(pseudo);
+      }, 500);
       return () => window.clearTimeout(t);
     }
     const t = window.setTimeout(() => setStep(s => s + 1), 380);
     return () => window.clearTimeout(t);
-  }, [step, onLogin]);
+  }, [step, onLogin, pseudo]);
 
-  const submit = (e: FormEvent) => { e.preventDefault(); setStep(0); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (step < 0) setStep(0); };
 
   return (
     <div className="grid min-h-screen place-items-center px-4 py-10">
@@ -38,6 +44,9 @@ export function Login({ onLogin }: { onLogin: (agent: string) => void }) {
               <p className="eyebrow mb-2">CENTRAL · Accès auditeur</p>
               <h1 className="text-3xl font-semibold tracking-tight">Connexion</h1>
             </div>
+            <label className="grid gap-2 text-sm text-muted-foreground">Nom de code (affiché au classement)
+              <Input value={pseudo} onChange={e => setPseudo(e.target.value.slice(0, 24))} placeholder="ex. Nyx" className="font-mono" aria-label="Nom de code" autoFocus disabled={step >= 0} />
+            </label>
             <label className="grid gap-2 text-sm text-muted-foreground">Identifiant attribué
               <Input value="AUD-7731" readOnly className="font-mono" />
             </label>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ANOMALIES } from "@/data/anomalies";
 import { AnomalyCounter } from "@/components/AnomalyCounter";
 import { InvestigationForm } from "@/components/InvestigationForm";
+import { Leaderboard } from "@/components/Leaderboard";
 import { GlowCard } from "@/components/aceternity/GlowCard";
 import { Item, Stagger } from "@/components/motion/Reveal";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +60,7 @@ export function Investigation() {
       </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-2">
-        <Item><InvestigationForm initialSuspect={options.suspect} /></Item>
+        <Item className="grid gap-5"><InvestigationForm initialSuspect={options.suspect} /><Leaderboard /></Item>
         <Item>
           <Card>
             <CardHeader><CardTitle>Dossier d'enquête</CardTitle></CardHeader>

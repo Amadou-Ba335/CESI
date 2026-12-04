@@ -28,20 +28,20 @@ export function InvestigationForm({ initialSuspect }: { initialSuspect?: string 
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!suspect || !type || busy) return;
     setBusy(true);
     setVerdict(null);
-    window.setTimeout(() => {
-      const v = report(suspect, type, explanation);
+    const [v] = await Promise.all([report(suspect, type, explanation), new Promise(r => window.setTimeout(r, 900))]);
+    {
       setVerdict(v);
       setBusy(false);
       if (v.ok) {
         alert({ tone: "ok", title: `Incohérence confirmée · ${v.anomaly.ref}`, body: `Fragment récupéré : ${v.anomaly.fragment.char} (position ${v.anomaly.fragment.position})` });
         setExplanation(""); setType(""); setSuspect("");
       }
-    }, 900);
+    }
   };
 
   return (

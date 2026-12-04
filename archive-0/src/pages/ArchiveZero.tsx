@@ -6,6 +6,7 @@ import { useInvestigation } from "@/hooks/useInvestigation";
 import { Spotlight } from "@/components/aceternity/Spotlight";
 import { TextGenerate } from "@/components/aceternity/TextGenerate";
 import { useAlert } from "@/components/SystemAlerts";
+import { Leaderboard } from "@/components/Leaderboard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,9 +21,13 @@ export function ArchiveZero() {
   const unlocked = state.found.includes(8);
   const collected = ANOMALIES.filter(a => a.id <= 7 && state.found.includes(a.id)).length;
 
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const ok = unlockArchiveZero(code);
+    if (busy) return;
+    setBusy(true);
+    const ok = await unlockArchiveZero(code);
+    setBusy(false);
     if (ok) alert({ tone: "warn", title: "ARC-000-Ω déverrouillée", body: "Accès niveau Ω accordé à AUD-7731." });
     else setError(n => n + 1);
   };
@@ -48,7 +53,7 @@ export function ArchiveZero() {
                 aria-label="Identifiant d'accès"
                 autoComplete="off"
               />
-              <Button type="submit" disabled={!code} className="w-full">Déverrouiller</Button>
+              <Button type="submit" disabled={!code || busy} className="w-full">{busy ? "Vérification…" : "Déverrouiller"}</Button>
               {error > 0 && <p className="font-mono text-xs text-destructive" role="alert">Identifiant refusé. Tentative journalisée.</p>}
               <p className="text-xs text-muted-foreground">Fragments récupérés : {collected}/7</p>
             </form>
@@ -104,6 +109,7 @@ export function ArchiveZero() {
             )}
           </div>
         </Card>
+        <div className="mt-5"><Leaderboard /></div>
       </motion.div>
     </div>
   );

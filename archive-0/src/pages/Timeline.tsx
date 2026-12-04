@@ -1,11 +1,12 @@
 import { motion } from "motion/react";
-import { EVENTS } from "@/data/events";
+import { useGameData } from "@/hooks/useGameData";
 import { FlagButton } from "@/components/FlagButton";
 import { GlowCard } from "@/components/aceternity/GlowCard";
 import { useNav } from "@/nav";
 
 export function Timeline() {
   const { go } = useNav();
+  const { events: EVENTS } = useGameData();
   return (
     <div className="grid gap-6">
       <p className="max-w-2xl text-muted-foreground">Chronologie officielle certifiée par CENTRAL. Chaque événement renvoie à son archive source.</p>

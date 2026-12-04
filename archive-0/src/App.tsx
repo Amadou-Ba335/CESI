@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { PageId } from "./types";
 import { NavContext, type NavOptions } from "./nav";
 import { InvestigationContext, useInvestigationState } from "./hooks/useInvestigation";
+import { GameDataContext, useGameDataState } from "./hooks/useGameData";
 import { Sidebar } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { SystemAlertsProvider } from "./components/SystemAlerts";
@@ -39,6 +40,7 @@ const PAGES: Record<PageId, () => JSX.Element> = {
 
 export default function App() {
   const investigation = useInvestigationState();
+  const gameData = useGameDataState();
   const { state, login } = investigation;
   const [started, setStarted] = useState(state.agent !== null);
   const [page, setPage] = useState<PageId>("dashboard");
@@ -57,6 +59,7 @@ export default function App() {
   const screen = !started ? "welcome" : !state.agent ? "login" : "app";
 
   return (
+    <GameDataContext.Provider value={gameData}>
     <InvestigationContext.Provider value={investigation}>
       <NavContext.Provider value={nav}>
         <SystemAlertsProvider>
@@ -97,5 +100,6 @@ export default function App() {
         </SystemAlertsProvider>
       </NavContext.Provider>
     </InvestigationContext.Provider>
+    </GameDataContext.Provider>
   );
 }

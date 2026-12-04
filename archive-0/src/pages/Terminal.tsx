@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { ANOMALIES } from "@/data/anomalies";
-import { ARCHIVES } from "@/data/archives";
-import { CITIZENS } from "@/data/citizens";
+import { useGameData } from "@/hooks/useGameData";
 import { FlagButton } from "@/components/FlagButton";
 import { useInvestigation } from "@/hooks/useInvestigation";
 import { useNav } from "@/nav";
@@ -40,6 +39,7 @@ const GHOST = "[canal non identifié] ils savent que vous êtes revenu · REF AR
 export function Terminal() {
   const { state } = useInvestigation();
   const { go } = useNav();
+  const { archives: ARCHIVES, citizens: CITIZENS } = useGameData();
   const [lines, setLines] = useState<Line[]>(() => [
     L("CENTRAL · terminal auditeur · v4.9.2049", "dim"),
     L(`Session ${state.agent ?? "—"} ouverte. Tapez « aide » pour la liste des commandes.`, "dim"),

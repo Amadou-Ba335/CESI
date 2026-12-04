@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { ARCHIVES, getArchive } from "@/data/archives";
+import { useGameData } from "@/hooks/useGameData";
 import { ArchiveCard } from "@/components/ArchiveCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FlagButton } from "@/components/FlagButton";
@@ -15,6 +15,7 @@ type Filter = "all" | "active" | "deleted";
 
 export function Archives() {
   const { options } = useNav();
+  const { archives: ARCHIVES } = useGameData();
   const [selected, setSelected] = useState(options.doc ?? ARCHIVES[0].id);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -24,9 +25,9 @@ export function Archives() {
     return ARCHIVES.filter(a =>
       (filter === "all" || (filter === "active" ? a.status === "ACTIF" : a.status === "SUPPRIMÉ")) &&
       (!q || `${a.id} ${a.title} ${a.category}`.toLowerCase().includes(q)));
-  }, [filter, query]);
+  }, [filter, query, ARCHIVES]);
 
-  const doc = getArchive(selected);
+  const doc = ARCHIVES.find(a => a.id === selected);
   const deleted = doc?.status === "SUPPRIMÉ";
 
   return (

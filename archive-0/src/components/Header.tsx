@@ -5,8 +5,15 @@ import { Button } from "@/components/ui/button";
 import { useInvestigation } from "@/hooks/useInvestigation";
 import { fmtDateTime } from "@/time";
 
+const CONN = {
+  online: { label: "Connecté à CENTRAL", dot: "bg-primary" },
+  offline: { label: "Hors ligne", dot: "bg-warn" },
+  local: { label: "Mode local", dot: "bg-info" },
+} as const;
+
 export function Header({ title, onMenu }: { title: string; onMenu: () => void }) {
-  const { state } = useInvestigation();
+  const { state, connection } = useInvestigation();
+  const conn = CONN[connection];
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -25,10 +32,11 @@ export function Header({ title, onMenu }: { title: string; onMenu: () => void })
       </div>
       <div className="ml-auto flex items-center gap-3 whitespace-nowrap text-[13px]">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+          <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${conn.dot}`} />
+          <span className={`relative inline-flex h-2 w-2 rounded-full ${conn.dot}`} />
         </span>
-        <span className="font-mono">{state.agent ?? "—"}</span>
+        <span className="hidden font-mono text-xs text-muted-foreground md:inline" data-testid="connection">{conn.label}</span>
+        <span className="font-mono">{state.pseudo ? `${state.agent ?? "—"} · ${state.pseudo}` : state.agent ?? "—"}</span>
         <span className="hidden font-mono text-muted-foreground lg:inline">{fmtDateTime(now)}</span>
         <ShieldCheck className="hidden h-4 w-4 text-primary sm:block" aria-label="Session sécurisée" />
       </div>
