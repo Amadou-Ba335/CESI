@@ -136,7 +136,61 @@ let mottoFlipped = false;
   mottoObs.observe(motto);
 })();
 
-/* ---------------- 5. Carnet d'enquête ---------------- */
+/* ---------------- 5. Navigation et finitions ---------------- */
+(function ui() {
+  const topbar = document.getElementById("topbar");
+  const nav = document.getElementById("nav");
+  const burger = document.getElementById("burger");
+  const toTop = document.getElementById("to-top");
+  const setMenu = open => {
+    nav.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+  };
+  burger.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    topbar.classList.toggle("scrolled", y > 40);
+    toTop.classList.toggle("show", y > 900);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // Lien actif selon la section visible
+  const links = [...nav.querySelectorAll("a")];
+  const spy = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    }
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section[id]").forEach(s => spy.observe(s));
+
+  // Apparition au défilement
+  const items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const ro = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    items.forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; ro.observe(el); });
+  } else items.forEach(el => el.classList.add("in"));
+
+  // Coupon-réponse (aucun envoi réel)
+  const form = document.getElementById("coupon");
+  const msg = document.getElementById("coupon-msg");
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const missing = [...form.querySelectorAll("input[required]")].filter(i => !i.value.trim());
+    form.querySelectorAll("input").forEach(i => i.classList.toggle("invalid", missing.includes(i)));
+    if (missing.length) { msg.textContent = "Il manque quelques lignes sur votre coupon."; missing[0].focus(); return; }
+    const prenom = form.prenom.value.trim();
+    msg.textContent = `Merci ${prenom} ! Votre coupon est posté, la documentation arrive sous 8 jours.`;
+    form.reset();
+  });
+})();
+
+/* ---------------- 6. Carnet d'enquête ---------------- */
 const $ = id => document.getElementById(id);
 const nb = $("notebook"), toggle = $("nb-toggle"), loupeBtn = $("nb-loupe");
 let loupe = false;
@@ -144,6 +198,7 @@ let loupe = false;
 function renderNotebook() {
   $("nb-count").textContent = `${found.size}/${TOTAL}`;
   $("nb-count-2").textContent = found.size;
+  $("nb-meter").style.width = `${(found.size / TOTAL) * 100}%`;
   $("nb-list").innerHTML = [...found].map(k => `<li>${ANOMALIES[k].title}<small>${ANOMALIES[k].where}</small></li>`).join("");
   if (found.size === TOTAL) {
     $("nb-hint-text").textContent = "Vous avez vu à travers la matrice. Aucune machine ne remplace un regard humain.";
@@ -214,7 +269,7 @@ document.addEventListener("click", e => {
   }
   // Le chiffre « 600 » du campus compte aussi pour la contradiction d'effectif
   const stat = e.target.closest(".stats li");
-  if (stat && stat.textContent.includes("600")) return record("effectif", x, y);
+  if (stat && /apprenants/i.test(stat.textContent)) return record("effectif", x, y);
   mark(x, y, "R.A.S.");
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { setLoupe(false); setOpen(false); } });
@@ -223,7 +278,7 @@ renderNotebook();
 console.log("%cMATRICE v1.987 %c 8 secteurs corrompus détectés. Ouvrez l'œil, pas le code.",
   "background:#2f2f2f;color:#f6d91c;font-weight:bold;padding:2px 6px", "color:#c4553a");
 
-/* ---------------- 6. Maquette 3D ---------------- */
+/* ---------------- 7. Maquette 3D ---------------- */
 initScene().catch(err => {
   console.warn("Scène 3D indisponible :", err);
   $("scene-fallback").hidden = false;
